@@ -143,6 +143,27 @@ export async function getConversations(filters?: {
   }
 }
 
+export async function getConversationLeadId(conversationId: string): Promise<string | null> {
+  try {
+    const supabase = createServerSupabaseClient();
+    const { data, error } = await supabase
+      .from('conversations')
+      .select('lead_id')
+      .eq('id', conversationId)
+      .single();
+
+    if (error) {
+      console.error('Error getting conversation lead_id:', error);
+      return null;
+    }
+
+    return (data?.lead_id as string) || null;
+  } catch (error) {
+    console.error('Error getting conversation lead_id:', error);
+    return null;
+  }
+}
+
 function mapConversation(row: Record<string, unknown>): Conversation {
   return {
     id: row.id as string,

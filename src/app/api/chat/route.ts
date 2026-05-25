@@ -6,7 +6,7 @@ import { sanitizeInput } from '@/lib/ai/input-sanitizer';
 import { detectIntent, extractLeadInfo, identifyMissingFields } from '@/lib/ai/intent-detection';
 import { qualifyLead } from '@/lib/ai/lead-scoring';
 import { ChatRequestSchema } from '@/lib/validators';
-import { getOrCreateConversation, addMessage, updateConversationLeadId } from '@/lib/supabase/conversations';
+import { getOrCreateConversation, addMessage, updateConversationLeadId, getConversationLeadId } from '@/lib/supabase/conversations';
 import { createLead, updateLead } from '@/lib/supabase/leads';
 import { Message, LeadScore } from '@/types';
 
@@ -100,22 +100,38 @@ export async function POST(request: NextRequest) {
             };
             await addMessage(activeConversationId, assistantMsg);
 
-            // Create/update lead if info extracted
+            // Create or update lead if info extracted
             if (leadInfo && Object.keys(leadInfo).length > 0) {
-              const lead = await createLead({
-                name: leadInfo.name || 'Unknown',
-                phone: leadInfo.phone,
-                eventType: leadInfo.eventType,
-                eventDate: leadInfo.eventDate,
-                venue: leadInfo.venue,
-                guestCount: leadInfo.guestCount,
-                budgetRange: leadInfo.budgetRange,
-                score: leadScore.score as LeadScore,
-              });
+              const existingLeadId = await getConversationLeadId(activeConversationId);
 
-              if (lead) {
-                await updateLead(lead.id, { score: leadScore.score as LeadScore });
-                await updateConversationLeadId(activeConversationId, lead.id);
+              if (existingLeadId) {
+                // Update existing lead with latest extracted info
+                await updateLead(existingLeadId, {
+                  name: leadInfo.name || undefined,
+                  phone: leadInfo.phone,
+                  eventType: leadInfo.eventType,
+                  eventDate: leadInfo.eventDate,
+                  venue: leadInfo.venue,
+                  guestCount: leadInfo.guestCount,
+                  budgetRange: leadInfo.budgetRange,
+                  score: leadScore.score as LeadScore,
+                });
+              } else {
+                // Create new lead for this conversation
+                const lead = await createLead({
+                  name: leadInfo.name || 'Unknown',
+                  phone: leadInfo.phone,
+                  eventType: leadInfo.eventType,
+                  eventDate: leadInfo.eventDate,
+                  venue: leadInfo.venue,
+                  guestCount: leadInfo.guestCount,
+                  budgetRange: leadInfo.budgetRange,
+                  score: leadScore.score as LeadScore,
+                });
+
+                if (lead) {
+                  await updateConversationLeadId(activeConversationId, lead.id);
+                }
               }
             }
           }
