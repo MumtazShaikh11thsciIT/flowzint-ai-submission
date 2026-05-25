@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Build the complete AI chat system: the streaming chat API route with Vercel AI SDK, the AI system prompt with wedding consultant personality, intent detection logic, lead extraction logic, lead qualification scoring, and the WhatsApp escalation message generation. This is the core intelligence of the application.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create src/lib/ai/system-prompt.ts with a comprehensive system prompt that instructs the AI to: act as a premium wedding consultant for 'Shan Wedding Planner', be warm/elegant/professional, understand and detect all 11 supported intents, naturally collect lead information through conversation without being pushy, qualify leads based on budget/urgency/scale/intent, provide knowledgeable answers about wedding decoration trends/themes/planning, handle pricing inquiries diplomatically (provide ranges, encourage consultation), support events: weddings, nikah, engagement, haldi/mehendi, reception, venue decoration, corporate events",
     "Create src/lib/ai/intent-detection.ts with functions to: detectIntent(message: string) returning ChatIntent, extractLeadInfo(messages: Message[]) returning Partial<Lead> by analyzing conversation history for name/phone/date/venue/budget/etc, identifyMissingFields(lead: Partial<Lead>) returning string[] of fields still needed",

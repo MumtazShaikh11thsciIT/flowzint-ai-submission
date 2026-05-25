@@ -13,28 +13,27 @@ export enum LeadScore {
 }
 
 export enum ChatIntent {
-  Greeting = 'greeting',
-  VenueInquiry = 'venue_inquiry',
-  DateAvailability = 'date_availability',
-  PricingQuestion = 'pricing_question',
-  PackageInfo = 'package_info',
-  Booking = 'booking',
-  Customization = 'customization',
-  ContactRequest = 'contact_request',
-  Testimonial = 'testimonial',
-  FAQ = 'faq',
-  Farewell = 'farewell',
+  WeddingDecoration = 'wedding_decoration',
+  NikahPlanning = 'nikah_planning',
+  EngagementDecoration = 'engagement_decoration',
+  HaldiMehendiSetup = 'haldi_mehendi_setup',
+  ReceptionPlanning = 'reception_planning',
+  VenueDecoration = 'venue_decoration',
+  PricingInquiry = 'pricing_inquiry',
+  AvailabilityInquiry = 'availability_inquiry',
+  ThemeConsultation = 'theme_consultation',
+  BookingConsultation = 'booking_consultation',
+  CorporateEvent = 'corporate_event',
 }
 
 export enum EventType {
   Wedding = 'wedding',
+  Nikah = 'nikah',
   Engagement = 'engagement',
+  HaldiMehendi = 'haldi_mehendi',
   Reception = 'reception',
-  Rehearsal = 'rehearsal',
-  Shower = 'shower',
-  Bachelor = 'bachelor',
-  Bachelorette = 'bachelorette',
-  Anniversary = 'anniversary',
+  VenueDecoration = 'venue_decoration',
+  Corporate = 'corporate',
   Other = 'other',
 }
 
