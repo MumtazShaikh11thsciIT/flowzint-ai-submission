@@ -114,9 +114,13 @@ export async function getLeads(filters?: {
       query = query.eq('score', filters.score);
     }
     if (filters?.search) {
-      query = query.or(
-        `name.ilike.%${filters.search}%,phone.ilike.%${filters.search}%,event_type.ilike.%${filters.search}%`
-      );
+      // Sanitize search input: remove commas and PostgREST operators to prevent filter injection
+      const sanitized = filters.search.replace(/[,()]/g, '').trim();
+      if (sanitized) {
+        query = query.or(
+          `name.ilike.%${sanitized}%,phone.ilike.%${sanitized}%,event_type.ilike.%${sanitized}%`
+        );
+      }
     }
 
     const limit = filters?.limit || 50;

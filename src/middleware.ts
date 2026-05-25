@@ -40,15 +40,9 @@ function checkAdminAuth(request: NextRequest): boolean {
     return true;
   }
 
-  // Check x-admin-secret header
+  // Check x-admin-secret header (only secure method - no query params to avoid log leakage)
   const headerSecret = request.headers.get('x-admin-secret');
   if (headerSecret === adminSecret) {
-    return true;
-  }
-
-  // Check ?secret= query param
-  const querySecret = request.nextUrl.searchParams.get('secret');
-  if (querySecret === adminSecret) {
     return true;
   }
 
