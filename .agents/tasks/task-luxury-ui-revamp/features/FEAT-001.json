@@ -1,0 +1,29 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Set up the build environment so the project compiles, then create the Requirements, Design, and Tasks documentation files for the UI layer revamp in the docs/ directory.",
+  "status": "completed",
+  "steps": [
+    "Create .env.local at project root with placeholder values so the build succeeds: NEXT_PUBLIC_SUPABASE_URL=https://placeholder.supabase.co, NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.placeholder, OPENAI_API_KEY=sk-placeholder, NEXT_PUBLIC_WHATSAPP_NUMBER=+919876543210, NEXT_PUBLIC_APP_URL=http://localhost:3000",
+    "Run 'unset NODE_OPTIONS && npm install' to install dependencies",
+    "Verify the build works: 'unset NODE_OPTIONS && npx next build' - fix the supabase.ts file if needed to gracefully handle empty/placeholder URLs (e.g., only call createClient if URL is truthy, otherwise export a null client)",
+    "Create docs/ directory at project root",
+    "Create docs/REQUIREMENTS.md documenting: Project Overview (AI Customer Care Triage Chatbot for Shan Wedding Planner), UI Layer Scope (frontend foundation only), Functional Requirements (floating chatbot widget, chat history view, typing indicators, responsive mobile-first design, luxury wedding aesthetic, smooth animations, dark/light mode), Non-Functional Requirements (performance - 60fps animations, accessibility - ARIA labels/keyboard nav, browser support - modern browsers, responsive breakpoints - mobile 320px+, tablet 768px+, desktop 1024px+), Design Aesthetic (dark marble/charcoal backgrounds #1C1C1E/#2C2C2E, soft pink accents #E8A0BF/#F5C6D0, antique gold text #C9A96E/#D4AF37, glass morphism effects, premium typography)",
+    "Create docs/DESIGN.md documenting: Color Palette (primary: Antique Gold #C9A96E, secondary: Soft Pink #E8A0BF, background: Dark Marble #1C1C1E, surface: Charcoal #2C2C2E, text: Gold/Ivory, accents), Typography (Playfair Display for headings, Inter for body, font sizes and weights), Component Architecture (ChatWidget floating button, ChatPanel overlay, ChatMessage bubbles, ChatInput bar, TypingIndicator, WhatsAppButton), Animation Specs (widget open/close spring animation, message fade-in-slide-up 300ms, typing dots stagger bounce, panel slide-up with scale), Responsive Strategy (mobile-first, chat fullscreen on mobile, floating panel 400px wide on desktop), Dark Mode (dark marble is the default/primary theme for luxury feel - both dark and light variants use the premium aesthetic)",
+    "Create docs/TASKS.md documenting: Phase 1 - Theme Foundation (update globals.css with new dark marble color palette, update @theme tokens, add new animations), Phase 2 - Component Revamp (update each chat component with new aesthetic: ChatWidget with gold gradient and ring animation, ChatPanel with dark marble glass-morphism, ChatMessage with differentiated user/assistant bubble styles, ChatInput with elegant dark styling, TypingIndicator with gold dots, WhatsAppButton with dark-themed styling), Phase 3 - Landing Page (revamp page.tsx hero with dark marble background and gold typography), Phase 4 - Polish (ensure responsive behavior, add subtle marble texture CSS pattern, verify all animations are smooth)",
+    "Verify build still passes after all changes: 'unset NODE_OPTIONS && npx next build'"
+  ],
+  "acceptance_criteria": [
+    "Build succeeds with 'unset NODE_OPTIONS && npx next build'",
+    "docs/REQUIREMENTS.md exists with comprehensive functional and non-functional requirements",
+    "docs/DESIGN.md exists with color palette, typography, component architecture, and animation specs",
+    "docs/TASKS.md exists with phased implementation plan",
+    "The supabase.ts client handles missing/placeholder env vars gracefully without throwing at build time"
+  ],
+  "verification": [
+    "unset NODE_OPTIONS && npx next build",
+    "unset NODE_OPTIONS && npx next lint"
+  ],
+  "blocked_reason": null,
+  "findings": "Build passes with placeholder .env.local values. The supabase.ts fix required updating both conversations.ts and leads.ts to handle null client returns. Next.js lint via npx next lint does not work (errors with 'unknown option'); use npx eslint src/ instead. The .env.local file is gitignored so it won't be committed."
+}

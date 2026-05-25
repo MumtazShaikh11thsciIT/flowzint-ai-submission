@@ -1,0 +1,45 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Revamp the entire chat UI to the premium luxury dark marble/charcoal aesthetic with soft pink accents and antique gold text. Update the theme foundation (globals.css, tailwind tokens), then transform all chat components (ChatWidget, ChatPanel, ChatMessage, ChatInput, TypingIndicator, WhatsAppButton, LeadProgress, ThemeToggle) and the landing page to match the new luxury wedding planner aesthetic. Ensure mobile-first responsive design, smooth framer-motion animations, and clean chat history view.",
+  "status": "pending",
+  "steps": [
+    "Update src/app/globals.css: Replace the existing @theme inline colors with the new luxury palette. Keep all existing animations. New colors: --color-marble: #1C1C1E (dark marble background), --color-charcoal-surface: #2C2C2E (elevated surface), --color-charcoal-light: #3C3C3E (borders/dividers), --color-antique-gold: #C9A96E (primary gold text/accents), --color-gold: #D4AF37 (bright gold highlights), --color-soft-pink: #E8A0BF (pink accents), --color-blush-light: #F5C6D0 (light pink), --color-ivory: #FAF7F2 (light text), --color-ivory-muted: #E8E4DF (secondary text). Update :root vars: --background: #1C1C1E, --foreground: #FAF7F2. For light mode (@media prefers-color-scheme: light OR .light class): --background: #FAF7F2, --foreground: #1C1C1E. Add a subtle marble texture via CSS radial-gradient on body. Add new keyframes: shimmer (gold shimmer effect), float (gentle floating), glow-pulse (subtle gold glow).",
+    "Update tailwind.config.ts to reference the new color tokens (marble, charcoal-surface, charcoal-light, antique-gold, soft-pink, blush-light, ivory-muted) in addition to existing ones.",
+    "Update src/components/chat/ChatWidget.tsx: Change the floating button gradient from gold/rose-gold to a dark charcoal button with antique-gold ring border and soft glow. Use a wedding ring icon (Heart or Diamond from lucide-react) or keep MessageCircle but with gold color. Add a subtle gold glow/shadow animation (box-shadow pulse). On hover, the gold glow intensifies. Keep the whileHover/whileTap framer-motion. The button should have a dark marble background with gold accent border.",
+    "Update src/components/chat/ChatPanel.tsx: Change container background from white/charcoal to dark marble (bg-marble) with glass-morphism (backdrop-blur-xl, semi-transparent). Header should have a subtle gold gradient line at bottom. 'Shan Wedding Planner' text in antique-gold with Playfair Display font. The empty state welcome message should use gold/pink accents. Border should be charcoal-light with subtle gold. Add a subtle radial gradient overlay in the header area for depth. On mobile, panel should fill the entire viewport height minus status bar.",
+    "Update src/components/chat/ChatMessage.tsx: User messages get a gradient from soft-pink to blush-light with dark text (charcoal). Assistant messages get a charcoal-surface background with ivory text and a subtle left border in antique-gold. The assistant avatar should be a gold-bordered circle with a sparkle icon in gold. Timestamps in muted ivory/gold. Keep the framer-motion fade-in-slide-up animation. Ensure good contrast ratios.",
+    "Update src/components/chat/ChatInput.tsx: Style the textarea with a charcoal-surface background, charcoal-light border, ivory text, and gold focus ring. Placeholder text in muted ivory. Send button should have antique-gold background with dark text (or gold gradient). Character counter in muted ivory. The overall input area should have a top border in charcoal-light.",
+    "Update src/components/chat/TypingIndicator.tsx: Change the dots from gold/60 to antique-gold with a subtle glow effect. The container bubble should match the assistant message style (charcoal-surface background). Keep the staggered bounce animation.",
+    "Update src/components/chat/WhatsAppButton.tsx: Keep WhatsApp green but add a gold/antique-gold border accent. Text should be white. Add a subtle shimmer animation on idle to draw attention. Keep the framer-motion entrance animation.",
+    "Update src/components/chat/LeadProgress.tsx: Filled dots should be antique-gold, unfilled dots should be charcoal-light. Add a subtle glow to filled dots.",
+    "Update src/components/ui/ThemeToggle.tsx: Style for the dark marble theme - gold icon color for both states. Keep the rotation animation.",
+    "Update src/app/page.tsx: Transform the landing page to use the dark marble aesthetic. Hero section with dark marble background, large Playfair Display heading in antique-gold, subheading in soft-pink, body text in ivory. Service cards with charcoal-surface background, gold icons, ivory text, and subtle gold border on hover. CTA section with gold gradient text and pink accents. Add a subtle marble texture pattern overlay. Keep responsive grid layout.",
+    "Update src/app/layout.tsx if needed: Ensure the html/body classes support the new dark-by-default theme properly.",
+    "Update src/lib/theme-provider.tsx: Change default theme from 'light' to 'dark' since the luxury dark marble is the primary aesthetic. Ensure both themes look premium.",
+    "Verify all responsive behavior: On mobile (<768px), chat panel should be fullscreen (100vw x 100vh minus some padding). On tablet/desktop (>=768px), it should be a floating panel (w-96, max-h-[600px]) positioned bottom-right. Ensure the landing page services grid collapses properly on mobile."
+  ],
+  "acceptance_criteria": [
+    "The chat widget renders with dark marble aesthetic and gold accents",
+    "Chat panel has glass-morphism dark marble background with gold header",
+    "User messages are pink/blush gradient, assistant messages are dark charcoal with gold left border",
+    "Typing indicator has gold dots on dark background",
+    "Input area is dark charcoal with gold focus ring and gold send button",
+    "Landing page uses dark marble background with gold heading and pink accents",
+    "Service cards have charcoal-surface background with gold hover border",
+    "WhatsApp button has gold border accent",
+    "All text has proper contrast against dark backgrounds",
+    "Theme toggle switches between dark marble (default) and an elegant light variant",
+    "On mobile, chat panel fills the screen appropriately",
+    "On desktop, chat panel is a floating overlay panel (w-96)",
+    "Framer-motion animations are present and smooth",
+    "Build succeeds: 'unset NODE_OPTIONS && npx next build'",
+    "Lint passes: 'unset NODE_OPTIONS && npx next lint'"
+  ],
+  "verification": [
+    "unset NODE_OPTIONS && npx next build",
+    "unset NODE_OPTIONS && npx next lint"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

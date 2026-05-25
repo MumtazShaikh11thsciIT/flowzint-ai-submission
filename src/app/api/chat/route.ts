@@ -1,5 +1,5 @@
 import { streamText } from 'ai';
-import { openai } from '@ai-sdk/openai';
+import { google } from '@ai-sdk/google';
 import { NextRequest } from 'next/server';
 import { SYSTEM_PROMPT } from '@/lib/ai/system-prompt';
 import { sanitizeInput } from '@/lib/ai/input-sanitizer';
@@ -13,7 +13,7 @@ import { Message, LeadScore } from '@/types';
 export async function POST(request: NextRequest) {
   try {
     // Check for API key
-    if (!process.env.OPENAI_API_KEY) {
+    if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
       return new Response(
         JSON.stringify({ error: 'AI service is not configured' }),
         { status: 503, headers: { 'Content-Type': 'application/json' } }
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
 
     // Stream response using Vercel AI SDK
     const result = streamText({
-      model: openai('gpt-4o-mini'),
+      model: google('gemini-1.5-flash'),
       system: SYSTEM_PROMPT,
       messages: messages.map((m) => ({
         role: m.role as 'user' | 'assistant' | 'system',
