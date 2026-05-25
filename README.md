@@ -4,7 +4,7 @@ An AI-powered customer care triage chatbot for a premium wedding planning compan
 
 ## Features
 
-1. **AI-Powered Chat Interface** - Real-time streaming chat with GPT-4o-mini
+1. **AI-Powered Chat Interface** - Real-time streaming chat with Google Gemini (gemini-1.5-flash)
 2. **Lead Qualification Engine** - Automatic scoring (Hot/Warm/Cold) based on conversation
 3. **Intent Detection** - Identifies user intent (pricing, venue, date, packages, etc.)
 4. **Information Extraction** - Pulls name, phone, event type, date, venue, guest count, budget
@@ -23,7 +23,7 @@ An AI-powered customer care triage chatbot for a premium wedding planning compan
 - **Framework**: Next.js 16 (App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS v4
-- **AI**: Vercel AI SDK + OpenAI GPT-4o-mini
+- **AI**: Vercel AI SDK + Google Gemini (gemini-1.5-flash)
 - **Database**: Supabase (PostgreSQL)
 - **Animation**: Framer Motion
 - **Validation**: Zod
@@ -39,7 +39,7 @@ Screenshots coming soon.
 - Node.js 18+
 - npm or yarn
 - Supabase account (free tier works)
-- OpenAI API key
+- Google Generative AI API key (free tier available)
 
 ## Installation
 
@@ -80,7 +80,7 @@ Open [http://localhost:3000](http://localhost:3000) to see the app.
 |----------|-------------|----------|
 | `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL (found in project settings) | Yes |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous/public API key | Yes |
-| `OPENAI_API_KEY` | OpenAI API key for GPT-4o-mini access | Yes |
+| `GOOGLE_GENERATIVE_AI_API_KEY` | Google Generative AI API key for Gemini access (free tier available) | Yes |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | WhatsApp Business number with country code (e.g., +919876543210) | Yes |
 | `NEXT_PUBLIC_APP_URL` | Application base URL (http://localhost:3000 for dev) | Yes |
 
@@ -177,7 +177,7 @@ src/
 3. Configure environment variables in Vercel project settings:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `OPENAI_API_KEY`
+   - `GOOGLE_GENERATIVE_AI_API_KEY`
    - `NEXT_PUBLIC_WHATSAPP_NUMBER`
    - `NEXT_PUBLIC_APP_URL` (set to your production domain)
 
