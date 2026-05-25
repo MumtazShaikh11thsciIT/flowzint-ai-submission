@@ -1,0 +1,30 @@
+{
+  "project_type": "Next.js full-stack app with AI chatbot, Supabase backend, admin dashboard",
+  "language": "TypeScript",
+  "build_system": "Next.js with npm, targeting Vercel deployment",
+  "test_framework": "Jest with React Testing Library for component tests, integration tests for API routes",
+  "build_command": "unset NODE_OPTIONS && cd /projects/sandbox/flowzint-ai-submission && npm run build",
+  "test_command": "unset NODE_OPTIONS && cd /projects/sandbox/flowzint-ai-submission && npm test -- --passWithNoTests",
+  "verification_instructions": "1. Run npm run build to verify TypeScript compilation and Next.js build succeeds. 2. Run npm run lint to check for lint errors. 3. Verify all pages render without errors.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "1. cd /projects/sandbox/flowzint-ai-submission 2. unset NODE_OPTIONS && npm install 3. Copy .env.example to .env.local with required env vars",
+  "environment_constraints": "Node.js v22 available. Network: COMMON_DEPENDENCIES mode - can install from npm registry. Must use 'unset NODE_OPTIONS' before npm/node commands due to proxy bootstrap issue. No Docker daemon available. Supabase will be configured but not live-tested (no running Supabase instance).",
+  "contribution_requirements": "Greenfield project - establish conventions: src/ directory structure, modular components, proper TypeScript typing, Tailwind CSS for styling, environment variables for secrets.",
+  "key_patterns": "Next.js App Router pattern, Server Components where possible, Client Components for interactive UI, API routes in app/api/, Vercel AI SDK for streaming chat, Supabase client for data persistence, Tailwind with custom wedding theme colors.",
+  "relevant_files": [
+    "src/app/page.tsx",
+    "src/app/layout.tsx",
+    "src/app/api/chat/route.ts",
+    "src/app/api/leads/route.ts",
+    "src/app/admin/page.tsx",
+    "src/components/chat/ChatWidget.tsx",
+    "src/components/chat/ChatMessage.tsx",
+    "src/lib/supabase.ts",
+    "src/lib/ai/system-prompt.ts",
+    "src/lib/ai/intent-detection.ts",
+    "src/types/index.ts",
+    "tailwind.config.ts",
+    "next.config.ts"
+  ],
+  "directory_structure": "src/app/ - Next.js app router pages and API routes | src/components/ - React components organized by feature | src/lib/ - utilities, Supabase client, AI config | src/hooks/ - custom React hooks | src/types/ - TypeScript type definitions | public/ - static assets"
+}

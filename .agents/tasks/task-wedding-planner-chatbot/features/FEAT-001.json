@@ -1,0 +1,36 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Initialize Next.js project with TypeScript, Tailwind CSS, and core project structure. Set up all dependencies, configuration files, type definitions, Supabase client library, and the wedding-themed Tailwind configuration. This feature establishes the entire project foundation.",
+  "status": "in_progress",
+  "steps": [
+    "Initialize a new Next.js 14+ project with TypeScript and App Router in /projects/sandbox/flowzint-ai-submission using 'npx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias @/*' with default answers (use 'yes |' or --yes flag to avoid prompts)",
+    "Install all required dependencies: @supabase/supabase-js, ai (Vercel AI SDK), @ai-sdk/openai, lucide-react, clsx, tailwind-merge, framer-motion, zod, uuid. Dev deps: @types/uuid",
+    "Configure tailwind.config.ts with a premium wedding aesthetic theme: colors (gold/rose-gold primary '#D4AF37' and '#B76E79', cream/ivory backgrounds '#FFFDD0' '#FFFFF0', deep burgundy accent '#800020', soft blush '#FFB6C1', charcoal text '#36454F'), elegant fonts (Playfair Display for headings, Inter for body), custom animations (fadeIn, slideUp, pulse-soft, bounce-in)",
+    "Create src/types/index.ts with comprehensive TypeScript interfaces: Message (id, role, content, timestamp, metadata), Lead (id, name, phone, whatsapp, eventType, eventDate, venue, guestCount, budgetRange, theme, specialRequirements, status, score, createdAt, updatedAt), LeadStatus enum (new, contacted, qualified, booked, lost), LeadScore enum (hot, medium, low), Conversation (id, leadId, messages, createdAt, updatedAt), ChatIntent enum (all 11 supported intents), EventType enum",
+    "Create src/lib/supabase.ts with client initialization using environment variables NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY, plus a server-side client creator",
+    "Create src/lib/utils.ts with utility functions: cn() for className merging with clsx+tailwind-merge, formatDate, formatPhoneNumber, generateWhatsAppLink helper",
+    "Create .env.example with all required environment variables documented: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, OPENAI_API_KEY, NEXT_PUBLIC_WHATSAPP_NUMBER, NEXT_PUBLIC_APP_URL",
+    "Create .env.local with placeholder values for build to succeed (empty strings for Supabase URLs, dummy key patterns)",
+    "Create src/app/layout.tsx with root layout including Playfair Display and Inter fonts from next/font/google, metadata for SEO, ThemeProvider wrapper for dark/light mode",
+    "Create src/lib/theme-provider.tsx as a client component using React context to provide dark/light mode toggle with localStorage persistence",
+    "Create supabase/schema.sql with complete database schema: conversations table (id uuid, lead_id uuid ref, messages jsonb[], created_at, updated_at), leads table (all lead fields, status, score, created_at, updated_at), with appropriate indexes",
+    "Update next.config.ts if needed for any image domains or experimental features",
+    "Ensure the project builds successfully with 'npm run build'"
+  ],
+  "acceptance_criteria": [
+    "Running 'npm run build' completes without errors",
+    "Running 'npm run lint' passes",
+    "All TypeScript types are properly defined in src/types/index.ts",
+    "Tailwind config includes wedding theme colors and animations",
+    ".env.example documents all required environment variables",
+    "Supabase client library is properly configured",
+    "Database schema SQL file exists with proper table definitions"
+  ],
+  "verification": [
+    "unset NODE_OPTIONS && cd /projects/sandbox/flowzint-ai-submission && npm run build",
+    "unset NODE_OPTIONS && cd /projects/sandbox/flowzint-ai-submission && npm run lint"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

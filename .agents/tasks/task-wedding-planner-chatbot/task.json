@@ -1,0 +1,7 @@
+{
+  "task_id": "task-wedding-planner-chatbot",
+  "task_description": "Build a production-ready AI-powered Customer Care Triage Chatbot for Shan Wedding Planner. Features include a premium chat UI with floating widget, AI-driven intent detection and lead qualification, WhatsApp escalation, Supabase persistence, and an admin dashboard for lead management.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003", "FEAT-004", "FEAT-005"],
+  "blocked_reason": null
+}

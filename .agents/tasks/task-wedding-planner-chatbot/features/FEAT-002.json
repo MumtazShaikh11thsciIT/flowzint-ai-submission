@@ -1,0 +1,34 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Build the complete AI chat system: the streaming chat API route with Vercel AI SDK, the AI system prompt with wedding consultant personality, intent detection logic, lead extraction logic, lead qualification scoring, and the WhatsApp escalation message generation. This is the core intelligence of the application.",
+  "status": "pending",
+  "steps": [
+    "Create src/lib/ai/system-prompt.ts with a comprehensive system prompt that instructs the AI to: act as a premium wedding consultant for 'Shan Wedding Planner', be warm/elegant/professional, understand and detect all 11 supported intents, naturally collect lead information through conversation without being pushy, qualify leads based on budget/urgency/scale/intent, provide knowledgeable answers about wedding decoration trends/themes/planning, handle pricing inquiries diplomatically (provide ranges, encourage consultation), support events: weddings, nikah, engagement, haldi/mehendi, reception, venue decoration, corporate events",
+    "Create src/lib/ai/intent-detection.ts with functions to: detectIntent(message: string) returning ChatIntent, extractLeadInfo(messages: Message[]) returning Partial<Lead> by analyzing conversation history for name/phone/date/venue/budget/etc, identifyMissingFields(lead: Partial<Lead>) returning string[] of fields still needed",
+    "Create src/lib/ai/lead-scoring.ts with qualifyLead(lead: Partial<Lead>) function that scores leads as hot/medium/low based on: budget (>2L = hot indicator), urgency (event within 30 days = hot), guest count (>200 = hot indicator), explicit booking intent phrases, completeness of information provided. Return LeadScore with reasoning",
+    "Create src/lib/ai/whatsapp.ts with generateWhatsAppMessage(lead: Partial<Lead>, conversationSummary: string) that creates a prefilled WhatsApp message including customer details, event requirements, budget, date, and inquiry summary. Also generateWhatsAppLink(phoneNumber: string, message: string) returning the wa.me URL",
+    "Create src/app/api/chat/route.ts as a POST API route using Vercel AI SDK's streamText function: accept messages array and optional leadId, use the system prompt, stream the response back, after each exchange run intent detection and lead extraction on the full conversation, include extracted lead data and detected intent in the response metadata/data stream",
+    "Create src/lib/ai/rate-limiter.ts with a simple in-memory rate limiter (token bucket or sliding window) that limits to 20 requests per minute per IP, returning 429 when exceeded",
+    "Create src/lib/ai/input-sanitizer.ts with sanitizeInput(text: string) that: strips potential prompt injection patterns, validates message length (max 2000 chars), removes HTML/script tags, validates phone number format when detected",
+    "Apply rate limiting and input sanitization in the chat API route",
+    "Create src/lib/validators.ts with zod schemas for: ChatRequest (messages array validation), LeadData (phone regex, date format, budget range), ensuring all API inputs are validated"
+  ],
+  "acceptance_criteria": [
+    "src/app/api/chat/route.ts exports a POST handler that uses Vercel AI SDK streamText",
+    "System prompt is comprehensive and covers all 11 intents with wedding consultant personality",
+    "Lead extraction function can parse name, phone, event type, date, venue, budget from conversation",
+    "Lead scoring function returns hot/medium/low with reasoning based on defined criteria",
+    "WhatsApp message generator creates properly formatted prefilled messages",
+    "Rate limiter returns 429 after threshold exceeded",
+    "Input sanitizer strips dangerous patterns and validates length",
+    "All functions have proper TypeScript types",
+    "npm run build succeeds with all new files"
+  ],
+  "verification": [
+    "unset NODE_OPTIONS && cd /projects/sandbox/flowzint-ai-submission && npm run build",
+    "unset NODE_OPTIONS && cd /projects/sandbox/flowzint-ai-submission && npm run lint"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

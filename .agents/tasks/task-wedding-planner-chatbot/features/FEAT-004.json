@@ -1,0 +1,46 @@
+{
+  "id": "FEAT-004",
+  "type": "feat",
+  "description": "Build the Supabase integration layer for persisting conversations and leads, plus the Admin Dashboard with lead management, conversation viewing, filtering, search, and analytics overview.",
+  "status": "pending",
+  "steps": [
+    "Create src/lib/supabase/conversations.ts with functions: createConversation(leadId?), addMessage(conversationId, message), getConversation(id), getConversations(filters?) - all using the Supabase client with proper error handling and TypeScript types",
+    "Create src/lib/supabase/leads.ts with functions: createLead(data), updateLead(id, data), getLead(id), getLeads(filters?), updateLeadStatus(id, status), updateLeadScore(id, score) - all with proper error handling",
+    "Create src/app/api/leads/route.ts - GET (list leads with query params for filtering by status/score/dateRange/search) and POST (create new lead with validation)",
+    "Create src/app/api/leads/[id]/route.ts - GET (single lead with conversation), PATCH (update lead status/score), DELETE (soft delete)",
+    "Create src/app/api/conversations/route.ts - GET (list conversations) and POST (create conversation linked to lead)",
+    "Create src/app/api/conversations/[id]/route.ts - GET (single conversation with messages)",
+    "Update the chat API route (src/app/api/chat/route.ts) to persist messages to Supabase after each exchange, create/update lead records when lead info is extracted, and update lead scores",
+    "Create src/app/admin/layout.tsx with admin layout: sidebar navigation, header with title, responsive sidebar (hamburger on mobile)",
+    "Create src/app/admin/page.tsx as the main admin dashboard with: analytics cards (total leads, hot leads, leads this week, conversion rate), recent leads table, quick filters",
+    "Create src/app/admin/leads/page.tsx with full leads management: searchable/filterable table of all leads, columns (name, event type, date, budget, score, status, created), click to view details, bulk status updates",
+    "Create src/app/admin/leads/[id]/page.tsx with lead detail view: all lead information displayed, full conversation history, ability to update status (new/contacted/qualified/booked/lost), score override, notes field",
+    "Create src/app/admin/conversations/page.tsx listing all conversations with preview of last message, linked lead info, timestamps",
+    "Create src/components/admin/LeadTable.tsx - reusable table component with sorting, filtering by status/score, search by name/phone/event",
+    "Create src/components/admin/LeadCard.tsx - card component showing lead summary with color-coded score badge (red=hot, yellow=medium, gray=low)",
+    "Create src/components/admin/AnalyticsCards.tsx - dashboard stats cards with icons and metrics",
+    "Create src/components/admin/ConversationViewer.tsx - component to display full chat history in a readable format",
+    "Create src/components/admin/StatusBadge.tsx - color-coded status badges for lead status and score",
+    "Create src/components/admin/Sidebar.tsx - admin navigation sidebar with links to dashboard, leads, conversations",
+    "Add proper loading states (skeletons/spinners) and error states for all admin pages",
+    "Ensure admin pages work with empty Supabase (graceful handling when DB is not connected, show mock/empty states)"
+  ],
+  "acceptance_criteria": [
+    "API routes for leads support CRUD operations with proper validation",
+    "API routes for conversations support creation and retrieval",
+    "Chat route persists messages and lead data to Supabase (with graceful error handling if Supabase is unavailable)",
+    "Admin dashboard shows analytics overview with cards",
+    "Admin leads page shows filterable/searchable table",
+    "Admin lead detail page shows all info and conversation history",
+    "Admin conversations page lists all conversations",
+    "All admin pages handle loading and error states gracefully",
+    "Sidebar navigation works on desktop and mobile",
+    "npm run build succeeds with all admin features"
+  ],
+  "verification": [
+    "unset NODE_OPTIONS && cd /projects/sandbox/flowzint-ai-submission && npm run build",
+    "unset NODE_OPTIONS && cd /projects/sandbox/flowzint-ai-submission && npm run lint"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

@@ -1,0 +1,37 @@
+{
+  "id": "FEAT-005",
+  "type": "chore",
+  "description": "Final polish, security hardening, deployment preparation, and documentation. Ensure production readiness with proper security measures, Vercel configuration, comprehensive README, and all environment setup documented.",
+  "status": "pending",
+  "steps": [
+    "Create vercel.json with appropriate configuration: region settings, function timeout configs, headers for security (X-Content-Type-Options, X-Frame-Options, X-XSS-Protection, Strict-Transport-Security)",
+    "Create src/middleware.ts with Next.js middleware for: rate limiting on API routes (using headers), security headers injection, CORS configuration for API routes",
+    "Review and ensure all API routes have: input validation with zod, proper error responses with appropriate HTTP status codes, try-catch blocks with error logging, no exposed internal details in error messages",
+    "Create a comprehensive README.md with: project overview, screenshots placeholder section, features list, tech stack, prerequisites, installation instructions, environment variables guide (with description of each), Supabase setup instructions (with schema.sql reference), development commands, deployment to Vercel guide, project structure explanation, API documentation for all routes",
+    "Create .gitignore with proper entries: node_modules, .next, .env.local, .env*.local, coverage, etc.",
+    "Ensure .env.example is complete and well-documented with comments explaining each variable",
+    "Create src/app/not-found.tsx custom 404 page matching the wedding theme",
+    "Create src/app/error.tsx global error boundary with elegant error display",
+    "Add src/app/loading.tsx global loading state with wedding-themed spinner/animation",
+    "Verify all imports are correct, no unused imports, no circular dependencies",
+    "Run final npm run build and npm run lint to confirm everything passes cleanly"
+  ],
+  "acceptance_criteria": [
+    "vercel.json is properly configured for deployment",
+    "Security middleware adds appropriate headers",
+    "All API routes have proper error handling and validation",
+    "README.md is comprehensive with setup and deployment instructions",
+    ".gitignore covers all necessary patterns",
+    "Custom 404, error, and loading pages exist with proper styling",
+    "npm run build succeeds cleanly with no warnings",
+    "npm run lint passes with no errors",
+    "No secrets or API keys are hardcoded anywhere in the source"
+  ],
+  "verification": [
+    "unset NODE_OPTIONS && cd /projects/sandbox/flowzint-ai-submission && npm run build",
+    "unset NODE_OPTIONS && cd /projects/sandbox/flowzint-ai-submission && npm run lint",
+    "unset NODE_OPTIONS && cd /projects/sandbox/flowzint-ai-submission && grep -r 'sk-' src/ || echo 'No exposed secrets found'"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

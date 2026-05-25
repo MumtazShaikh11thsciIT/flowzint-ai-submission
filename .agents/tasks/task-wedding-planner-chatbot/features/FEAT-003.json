@@ -1,0 +1,40 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Build the complete chat UI: floating widget, message bubbles, typing indicators, chat history, theme toggle, smooth animations, and WhatsApp escalation button. This creates the entire user-facing chat experience with premium wedding aesthetic.",
+  "status": "pending",
+  "steps": [
+    "Create src/hooks/useChat.ts custom hook wrapping Vercel AI SDK's useChat hook with additional state management: track extracted lead info, detected intent, lead score, conversation id, loading states. This hook manages the entire chat lifecycle",
+    "Create src/hooks/useTheme.ts custom hook for dark/light mode toggle consuming the ThemeProvider context",
+    "Create src/hooks/useLocalStorage.ts generic hook for persisting chat history to localStorage",
+    "Create src/components/chat/ChatWidget.tsx - the floating widget button (bottom-right corner) with: elegant rose-gold/gold gradient, pulse animation when closed, wedding ring or chat icon using lucide-react, click to expand chat panel, framer-motion animations for open/close, responsive (full-screen on mobile, panel on desktop)",
+    "Create src/components/chat/ChatPanel.tsx - the main chat container with: elegant header with 'Shan Wedding Planner' branding and theme toggle, message list area with scroll, input area at bottom, smooth slide-up animation on open, glass-morphism effect background, proper z-index layering",
+    "Create src/components/chat/ChatMessage.tsx - individual message bubbles with: different styles for user (gold/amber tones) vs assistant (cream/white), avatar icons, timestamp display, fade-in animation on appear, markdown-like formatting for AI responses, proper spacing and typography",
+    "Create src/components/chat/TypingIndicator.tsx - animated three-dot typing indicator shown while AI is responding, with elegant bouncing animation matching wedding theme",
+    "Create src/components/chat/ChatInput.tsx - message input area with: elegant styled textarea that grows, send button with gold accent, character count indicator near limit, disabled state while sending, keyboard shortcut (Enter to send, Shift+Enter for newline)",
+    "Create src/components/chat/WhatsAppButton.tsx - a prominent button that appears when lead is qualified: WhatsApp green with gold border, prefilled message based on collected lead data, smooth appearance animation, opens wa.me link in new tab",
+    "Create src/components/chat/LeadProgress.tsx - subtle progress indicator showing how much lead info has been collected (e.g., small dots or progress bar in chat header), encouraging completion",
+    "Create src/components/ui/ThemeToggle.tsx - elegant sun/moon toggle button for dark/light mode switch with smooth transition",
+    "Create src/app/page.tsx as the main landing page: a beautiful wedding-themed hero section with the business name, tagline, brief service descriptions, and the ChatWidget floating over it. Include elegant typography and background patterns",
+    "Ensure all components are properly responsive: mobile-first design where chat takes full screen on mobile (<768px) and appears as a floating panel on desktop",
+    "Add proper dark mode styles throughout: dark backgrounds with gold/cream accents maintaining the luxury aesthetic"
+  ],
+  "acceptance_criteria": [
+    "ChatWidget renders as a floating button in the bottom-right corner",
+    "Clicking the widget opens the chat panel with smooth animation",
+    "Messages display with proper styling for user and assistant roles",
+    "Typing indicator shows during AI response streaming",
+    "Chat input supports Enter to send and Shift+Enter for newline",
+    "WhatsApp button appears when lead score is calculated",
+    "Theme toggle switches between dark and light mode",
+    "All components are responsive and mobile-friendly",
+    "Framer-motion animations are smooth and performant",
+    "npm run build succeeds with all UI components"
+  ],
+  "verification": [
+    "unset NODE_OPTIONS && cd /projects/sandbox/flowzint-ai-submission && npm run build",
+    "unset NODE_OPTIONS && cd /projects/sandbox/flowzint-ai-submission && npm run lint"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
