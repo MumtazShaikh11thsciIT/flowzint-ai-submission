@@ -4,6 +4,7 @@ import { Lead, LeadStatus, LeadScore } from '@/types';
 export async function createLead(data: Partial<Lead>): Promise<Lead | null> {
   try {
     const supabase = createServerSupabaseClient();
+    if (!supabase) return null;
     const { data: row, error } = await supabase
       .from('leads')
       .insert({
@@ -38,6 +39,7 @@ export async function createLead(data: Partial<Lead>): Promise<Lead | null> {
 export async function updateLead(id: string, data: Partial<Lead>): Promise<Lead | null> {
   try {
     const supabase = createServerSupabaseClient();
+    if (!supabase) return null;
     const updateData: Record<string, unknown> = {};
 
     if (data.name !== undefined) updateData.name = data.name;
@@ -75,6 +77,7 @@ export async function updateLead(id: string, data: Partial<Lead>): Promise<Lead 
 export async function getLead(id: string): Promise<Lead | null> {
   try {
     const supabase = createServerSupabaseClient();
+    if (!supabase) return null;
     const { data, error } = await supabase
       .from('leads')
       .select('*')
@@ -102,6 +105,7 @@ export async function getLeads(filters?: {
 }): Promise<{ leads: Lead[]; total: number }> {
   try {
     const supabase = createServerSupabaseClient();
+    if (!supabase) return { leads: [], total: 0 };
     let query = supabase
       .from('leads')
       .select('*', { count: 'exact' })
@@ -143,6 +147,7 @@ export async function getLeads(filters?: {
 export async function updateLeadStatus(id: string, status: LeadStatus): Promise<void> {
   try {
     const supabase = createServerSupabaseClient();
+    if (!supabase) return;
     const { error } = await supabase
       .from('leads')
       .update({ status })
@@ -159,6 +164,7 @@ export async function updateLeadStatus(id: string, status: LeadStatus): Promise<
 export async function updateLeadScore(id: string, score: LeadScore): Promise<void> {
   try {
     const supabase = createServerSupabaseClient();
+    if (!supabase) return;
     const { error } = await supabase
       .from('leads')
       .update({ score })
