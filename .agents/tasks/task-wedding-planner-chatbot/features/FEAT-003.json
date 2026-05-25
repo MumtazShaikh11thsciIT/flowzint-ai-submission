@@ -2,7 +2,7 @@
   "id": "FEAT-003",
   "type": "feat",
   "description": "Build the complete chat UI: floating widget, message bubbles, typing indicators, chat history, theme toggle, smooth animations, and WhatsApp escalation button. This creates the entire user-facing chat experience with premium wedding aesthetic.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create src/hooks/useChat.ts custom hook wrapping Vercel AI SDK's useChat hook with additional state management: track extracted lead info, detected intent, lead score, conversation id, loading states. This hook manages the entire chat lifecycle",
     "Create src/hooks/useTheme.ts custom hook for dark/light mode toggle consuming the ThemeProvider context",
