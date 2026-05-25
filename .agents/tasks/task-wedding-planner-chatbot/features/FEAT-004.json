@@ -2,7 +2,7 @@
   "id": "FEAT-004",
   "type": "feat",
   "description": "Build the Supabase integration layer for persisting conversations and leads, plus the Admin Dashboard with lead management, conversation viewing, filtering, search, and analytics overview.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Create src/lib/supabase/conversations.ts with functions: createConversation(leadId?), addMessage(conversationId, message), getConversation(id), getConversations(filters?) - all using the Supabase client with proper error handling and TypeScript types",
     "Create src/lib/supabase/leads.ts with functions: createLead(data), updateLead(id, data), getLead(id), getLeads(filters?), updateLeadStatus(id, status), updateLeadScore(id, score) - all with proper error handling",

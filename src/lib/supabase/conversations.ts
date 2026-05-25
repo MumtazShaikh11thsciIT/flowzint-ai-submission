@@ -1,0 +1,130 @@
+import { createServerSupabaseClient } from '@/lib/supabase';
+import { Conversation, Message } from '@/types';
+
+export async function createConversation(leadId?: string): Promise<Conversation | null> {
+  try {
+    const supabase = createServerSupabaseClient();
+    const { data, error } = await supabase
+      .from('conversations')
+      .insert({
+        lead_id: leadId || null,
+        messages: [],
+      })
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Error creating conversation:', error);
+      return null;
+    }
+
+    return mapConversation(data);
+  } catch (error) {
+    console.error('Error creating conversation:', error);
+    return null;
+  }
+}
+
+export async function addMessage(conversationId: string, message: Message): Promise<void> {
+  try {
+    const supabase = createServerSupabaseClient();
+
+    const { data: existing, error: fetchError } = await supabase
+      .from('conversations')
+      .select('messages')
+      .eq('id', conversationId)
+      .single();
+
+    if (fetchError) {
+      console.error('Error fetching conversation for message:', fetchError);
+      return;
+    }
+
+    const messages = existing?.messages || [];
+    messages.push({
+      id: message.id,
+      role: message.role,
+      content: message.content,
+      timestamp: message.timestamp,
+      metadata: message.metadata || {},
+    });
+
+    const { error } = await supabase
+      .from('conversations')
+      .update({ messages })
+      .eq('id', conversationId);
+
+    if (error) {
+      console.error('Error adding message:', error);
+    }
+  } catch (error) {
+    console.error('Error adding message:', error);
+  }
+}
+
+export async function getConversation(id: string): Promise<Conversation | null> {
+  try {
+    const supabase = createServerSupabaseClient();
+    const { data, error } = await supabase
+      .from('conversations')
+      .select('*')
+      .eq('id', id)
+      .single();
+
+    if (error) {
+      console.error('Error getting conversation:', error);
+      return null;
+    }
+
+    return mapConversation(data);
+  } catch (error) {
+    console.error('Error getting conversation:', error);
+    return null;
+  }
+}
+
+export async function getConversations(filters?: {
+  leadId?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<Conversation[]> {
+  try {
+    const supabase = createServerSupabaseClient();
+    let query = supabase
+      .from('conversations')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (filters?.leadId) {
+      query = query.eq('lead_id', filters.leadId);
+    }
+    if (filters?.limit) {
+      query = query.limit(filters.limit);
+    }
+    if (filters?.offset) {
+      query = query.range(filters.offset, filters.offset + (filters.limit || 10) - 1);
+    }
+
+    const { data, error } = await query;
+
+    if (error) {
+      console.error('Error getting conversations:', error);
+      return [];
+    }
+
+    return (data || []).map(mapConversation);
+  } catch (error) {
+    console.error('Error getting conversations:', error);
+    return [];
+  }
+}
+
+function mapConversation(row: Record<string, unknown>): Conversation {
+  return {
+    id: row.id as string,
+    leadId: row.lead_id as string | undefined,
+    messages: (row.messages as Message[]) || [],
+    createdAt: new Date(row.created_at as string),
+    updatedAt: new Date(row.updated_at as string),
+  };
+}

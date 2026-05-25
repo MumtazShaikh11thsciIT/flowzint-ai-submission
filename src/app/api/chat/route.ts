@@ -7,6 +7,9 @@ import { sanitizeInput } from '@/lib/ai/input-sanitizer';
 import { detectIntent, extractLeadInfo, identifyMissingFields } from '@/lib/ai/intent-detection';
 import { qualifyLead } from '@/lib/ai/lead-scoring';
 import { ChatRequestSchema } from '@/lib/validators';
+import { createConversation, addMessage } from '@/lib/supabase/conversations';
+import { createLead, updateLead } from '@/lib/supabase/leads';
+import { Message, LeadScore } from '@/types';
 
 export async function POST(request: NextRequest) {
   try {
@@ -94,6 +97,53 @@ export async function POST(request: NextRequest) {
         role: m.role as 'user' | 'assistant' | 'system',
         content: m.content,
       })),
+      async onFinish({ text }) {
+        // Persist to Supabase (non-blocking, don't fail the chat)
+        try {
+          const conversation = await createConversation();
+          if (conversation) {
+            // Save user message
+            if (lastUserMessage) {
+              const userMsg: Message = {
+                id: `msg_${Date.now()}_user`,
+                role: 'user',
+                content: lastUserMessage.content,
+                timestamp: new Date(),
+              };
+              await addMessage(conversation.id, userMsg);
+            }
+
+            // Save assistant response
+            const assistantMsg: Message = {
+              id: `msg_${Date.now()}_assistant`,
+              role: 'assistant',
+              content: text,
+              timestamp: new Date(),
+            };
+            await addMessage(conversation.id, assistantMsg);
+
+            // Create/update lead if info extracted
+            if (leadInfo && Object.keys(leadInfo).length > 0) {
+              const lead = await createLead({
+                name: leadInfo.name || 'Unknown',
+                phone: leadInfo.phone,
+                eventType: leadInfo.eventType,
+                eventDate: leadInfo.eventDate,
+                venue: leadInfo.venue,
+                guestCount: leadInfo.guestCount,
+                budgetRange: leadInfo.budgetRange,
+                score: leadScore.score as LeadScore,
+              });
+
+              if (lead) {
+                await updateLead(lead.id, { score: leadScore.score as LeadScore });
+              }
+            }
+          }
+        } catch (persistError) {
+          console.error('Non-blocking Supabase error:', persistError);
+        }
+      },
     });
 
     // Return the streamed response with metadata headers
