@@ -2,7 +2,7 @@
   "id": "FEAT-003",
   "type": "feat",
   "description": "Build the complete chat UI: floating widget, message bubbles, typing indicators, chat history, theme toggle, smooth animations, and WhatsApp escalation button. This creates the entire user-facing chat experience with premium wedding aesthetic.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Create src/hooks/useChat.ts custom hook wrapping Vercel AI SDK's useChat hook with additional state management: track extracted lead info, detected intent, lead score, conversation id, loading states. This hook manages the entire chat lifecycle",
     "Create src/hooks/useTheme.ts custom hook for dark/light mode toggle consuming the ThemeProvider context",
@@ -36,5 +36,5 @@
     "unset NODE_OPTIONS && cd /projects/sandbox/flowzint-ai-submission && npm run lint"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "AI SDK v6 (@ai-sdk/react) has a completely new useChat API with sendMessage/status/parts instead of the older handleSubmit/isLoading/content pattern. Rather than using the new complex UIMessage stream protocol, implemented a custom useChat hook that manually handles fetch streaming from the /api/chat text stream endpoint. This approach is simpler and fully compatible with the existing API route. Had to install @ai-sdk/react package (was not previously installed). The useLocalStorage hook uses useSyncExternalStore to avoid the set-state-in-effect lint rule."
 }
