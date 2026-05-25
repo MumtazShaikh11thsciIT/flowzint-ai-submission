@@ -11,6 +11,18 @@ interface WhatsAppButtonProps {
 }
 
 export function WhatsAppButton({ lead, messages }: WhatsAppButtonProps) {
+  const phoneNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
+
+  if (!phoneNumber) {
+    return (
+      <div className="px-4 pb-2">
+        <p className="w-full text-center text-sm text-gray-500">
+          Contact us to continue your consultation.
+        </p>
+      </div>
+    );
+  }
+
   const handleClick = () => {
     const summary = messages
       .slice(-6)
@@ -18,7 +30,6 @@ export function WhatsAppButton({ lead, messages }: WhatsAppButtonProps) {
       .join('\n');
 
     const message = generateWhatsAppMessage(lead, summary);
-    const phoneNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919999999999';
     const link = generateWhatsAppLink(phoneNumber, message);
     window.open(link, '_blank');
   };

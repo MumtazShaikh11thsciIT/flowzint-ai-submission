@@ -1,3 +1,5 @@
+// TODO: Add authentication before production deployment (e.g., Supabase Auth or NextAuth).
+// All admin routes and API endpoints are currently publicly accessible.
 import Sidebar from '@/components/admin/Sidebar';
 
 export const metadata = {

@@ -26,6 +26,7 @@ export function useChat() {
   const [detectedIntent, setDetectedIntent] = useState<ChatIntent | null>(null);
   const [leadScore, setLeadScore] = useState<LeadScore | null>(null);
   const [isQualified, setIsQualified] = useState(false);
+  const [conversationId, setConversationId] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   const processLeadInfo = useCallback((msgs: ChatMessage[]) => {
@@ -102,20 +103,32 @@ export function useChat() {
       try {
         abortRef.current = new AbortController();
 
+        const requestBody: Record<string, unknown> = {
+          messages: updatedMessages.map((m) => ({
+            role: m.role,
+            content: m.content,
+          })),
+        };
+
+        if (conversationId) {
+          requestBody.conversationId = conversationId;
+        }
+
         const response = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            messages: updatedMessages.map((m) => ({
-              role: m.role,
-              content: m.content,
-            })),
-          }),
+          body: JSON.stringify(requestBody),
           signal: abortRef.current.signal,
         });
 
         if (!response.ok) {
           throw new Error(`API error: ${response.status}`);
+        }
+
+        // Track the conversation ID from the server
+        const responseConversationId = response.headers.get('X-Conversation-Id');
+        if (responseConversationId && !conversationId) {
+          setConversationId(responseConversationId);
         }
 
         const reader = response.body?.getReader();
@@ -164,7 +177,7 @@ export function useChat() {
         abortRef.current = null;
       }
     },
-    [input, isLoading, messages, processLeadInfo]
+    [input, isLoading, messages, conversationId, processLeadInfo]
   );
 
   return {

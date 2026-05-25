@@ -7,6 +7,7 @@ export const MessageSchema = z.object({
 
 export const ChatRequestSchema = z.object({
   messages: z.array(MessageSchema).min(1).max(100),
+  conversationId: z.string().uuid().optional(),
 });
 
 export const PhoneSchema = z

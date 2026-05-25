@@ -25,6 +25,30 @@ export async function createConversation(leadId?: string): Promise<Conversation 
   }
 }
 
+export async function getOrCreateConversation(conversationId?: string, leadId?: string): Promise<Conversation | null> {
+  if (conversationId) {
+    const existing = await getConversation(conversationId);
+    if (existing) return existing;
+  }
+  return createConversation(leadId);
+}
+
+export async function updateConversationLeadId(conversationId: string, leadId: string): Promise<void> {
+  try {
+    const supabase = createServerSupabaseClient();
+    const { error } = await supabase
+      .from('conversations')
+      .update({ lead_id: leadId })
+      .eq('id', conversationId);
+
+    if (error) {
+      console.error('Error updating conversation lead_id:', error);
+    }
+  } catch (error) {
+    console.error('Error updating conversation lead_id:', error);
+  }
+}
+
 export async function addMessage(conversationId: string, message: Message): Promise<void> {
   try {
     const supabase = createServerSupabaseClient();

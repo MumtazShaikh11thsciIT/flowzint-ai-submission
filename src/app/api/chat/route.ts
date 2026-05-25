@@ -2,41 +2,16 @@ import { streamText } from 'ai';
 import { openai } from '@ai-sdk/openai';
 import { NextRequest } from 'next/server';
 import { SYSTEM_PROMPT } from '@/lib/ai/system-prompt';
-import { checkRateLimit } from '@/lib/ai/rate-limiter';
 import { sanitizeInput } from '@/lib/ai/input-sanitizer';
 import { detectIntent, extractLeadInfo, identifyMissingFields } from '@/lib/ai/intent-detection';
 import { qualifyLead } from '@/lib/ai/lead-scoring';
 import { ChatRequestSchema } from '@/lib/validators';
-import { createConversation, addMessage } from '@/lib/supabase/conversations';
+import { getOrCreateConversation, addMessage, updateConversationLeadId } from '@/lib/supabase/conversations';
 import { createLead, updateLead } from '@/lib/supabase/leads';
 import { Message, LeadScore } from '@/types';
 
 export async function POST(request: NextRequest) {
   try {
-    // Rate limiting
-    const ip =
-      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-      request.headers.get('x-real-ip') ||
-      'unknown';
-
-    const rateLimitResult = checkRateLimit(ip);
-    if (!rateLimitResult.allowed) {
-      return new Response(
-        JSON.stringify({
-          error: 'Too many requests. Please try again later.',
-          resetIn: rateLimitResult.resetIn,
-        }),
-        {
-          status: 429,
-          headers: {
-            'Content-Type': 'application/json',
-            'X-RateLimit-Remaining': '0',
-            'X-RateLimit-Reset': String(rateLimitResult.resetIn),
-          },
-        }
-      );
-    }
-
     // Check for API key
     if (!process.env.OPENAI_API_KEY) {
       return new Response(
@@ -59,7 +34,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { messages } = parseResult.data;
+    const { messages, conversationId } = parseResult.data;
 
     // Sanitize the latest user message
     const lastMessage = messages[messages.length - 1];
@@ -89,6 +64,10 @@ export async function POST(request: NextRequest) {
       .join(' ');
     const leadScore = qualifyLead(leadInfo, conversationText);
 
+    // Get or create conversation upfront so onFinish can reuse it
+    const conversation = await getOrCreateConversation(conversationId);
+    const activeConversationId = conversation?.id;
+
     // Stream response using Vercel AI SDK
     const result = streamText({
       model: openai('gpt-4o-mini'),
@@ -100,8 +79,7 @@ export async function POST(request: NextRequest) {
       async onFinish({ text }) {
         // Persist to Supabase (non-blocking, don't fail the chat)
         try {
-          const conversation = await createConversation();
-          if (conversation) {
+          if (activeConversationId) {
             // Save user message
             if (lastUserMessage) {
               const userMsg: Message = {
@@ -110,7 +88,7 @@ export async function POST(request: NextRequest) {
                 content: lastUserMessage.content,
                 timestamp: new Date(),
               };
-              await addMessage(conversation.id, userMsg);
+              await addMessage(activeConversationId, userMsg);
             }
 
             // Save assistant response
@@ -120,7 +98,7 @@ export async function POST(request: NextRequest) {
               content: text,
               timestamp: new Date(),
             };
-            await addMessage(conversation.id, assistantMsg);
+            await addMessage(activeConversationId, assistantMsg);
 
             // Create/update lead if info extracted
             if (leadInfo && Object.keys(leadInfo).length > 0) {
@@ -137,6 +115,7 @@ export async function POST(request: NextRequest) {
 
               if (lead) {
                 await updateLead(lead.id, { score: leadScore.score as LeadScore });
+                await updateConversationLeadId(activeConversationId, lead.id);
               }
             }
           }
@@ -151,8 +130,12 @@ export async function POST(request: NextRequest) {
       'X-Detected-Intent': detectedIntent || '',
       'X-Lead-Score': leadScore.score,
       'X-Missing-Fields': missingFields.join(','),
-      'X-RateLimit-Remaining': String(rateLimitResult.remaining),
     };
+
+    // Return the conversation ID so the client can track it
+    if (activeConversationId) {
+      customHeaders['X-Conversation-Id'] = activeConversationId;
+    }
 
     return result.toTextStreamResponse({
       headers: customHeaders,

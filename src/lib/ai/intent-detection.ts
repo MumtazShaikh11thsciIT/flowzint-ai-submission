@@ -47,7 +47,7 @@ const INTENT_KEYWORDS: Record<ChatIntent, string[]> = {
   ],
 };
 
-export function detectIntent(message: string): ChatIntent {
+export function detectIntent(message: string): ChatIntent | null {
   const lowerMessage = message.toLowerCase();
 
   let bestIntent: ChatIntent = ChatIntent.WeddingDecoration;
@@ -64,6 +64,10 @@ export function detectIntent(message: string): ChatIntent {
       highestScore = score;
       bestIntent = intent as ChatIntent;
     }
+  }
+
+  if (highestScore === 0) {
+    return null;
   }
 
   return bestIntent;
