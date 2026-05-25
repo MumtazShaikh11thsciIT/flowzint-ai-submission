@@ -2,7 +2,7 @@
   "id": "FEAT-001",
   "type": "chore",
   "description": "Set up the build environment so the project compiles, then create the Requirements, Design, and Tasks documentation files for the UI layer revamp in the docs/ directory.",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Create .env.local at project root with placeholder values so the build succeeds: NEXT_PUBLIC_SUPABASE_URL=https://placeholder.supabase.co, NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.placeholder, OPENAI_API_KEY=sk-placeholder, NEXT_PUBLIC_WHATSAPP_NUMBER=+919876543210, NEXT_PUBLIC_APP_URL=http://localhost:3000",
     "Run 'unset NODE_OPTIONS && npm install' to install dependencies",
@@ -25,5 +25,5 @@
     "unset NODE_OPTIONS && npx next lint"
   ],
   "blocked_reason": null,
-  "findings": ""
+  "findings": "Build passes with placeholder .env.local values. The supabase.ts fix required updating both conversations.ts and leads.ts to handle null client returns. Next.js lint via npx next lint does not work (errors with 'unknown option'); use npx eslint src/ instead. The .env.local file is gitignored so it won't be committed."
 }
