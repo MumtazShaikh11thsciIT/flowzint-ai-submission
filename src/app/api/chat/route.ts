@@ -1,5 +1,5 @@
 import { streamText } from 'ai';
-import { openai } from '@ai-sdk/openai';
+import { createOpenAI } from '@ai-sdk/openai';
 import { NextRequest } from 'next/server';
 import { SYSTEM_PROMPT } from '@/lib/ai/system-prompt';
 import { sanitizeInput } from '@/lib/ai/input-sanitizer';
@@ -10,10 +10,19 @@ import { getOrCreateConversation, addMessage, updateConversationLeadId, getConve
 import { createLead, updateLead } from '@/lib/supabase/leads';
 import { Message, LeadScore } from '@/types';
 
+const openrouter = createOpenAI({
+  baseURL: 'https://openrouter.ai/api/v1',
+  apiKey: process.env.OPENROUTER_API_KEY || process.env.OPENAI_API_KEY,
+  headers: {
+    'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+    'X-Title': 'Shan Wedding Planner',
+  },
+});
+
 export async function POST(request: NextRequest) {
   try {
     // Check for API key
-    if (!process.env.OPENAI_API_KEY) {
+    if (!process.env.OPENROUTER_API_KEY && !process.env.OPENAI_API_KEY) {
       return new Response(
         JSON.stringify({ error: 'AI service is not configured' }),
         { status: 503, headers: { 'Content-Type': 'application/json' } }
@@ -70,7 +79,7 @@ export async function POST(request: NextRequest) {
 
     // Stream response using Vercel AI SDK
     const result = streamText({
-      model: openai('gpt-4o-mini'),
+      model: openrouter(process.env.AI_MODEL || 'google/gemma-3-12b-it:free'),
       system: SYSTEM_PROMPT,
       messages: messages.map((m) => ({
         role: m.role as 'user' | 'assistant' | 'system',

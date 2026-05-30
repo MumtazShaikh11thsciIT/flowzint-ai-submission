@@ -23,7 +23,7 @@ An AI-powered customer care triage chatbot for a premium wedding planning compan
 - **Framework**: Next.js 16 (App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS v4
-- **AI**: Vercel AI SDK + OpenAI GPT-4o-mini
+- **AI**: Vercel AI SDK + OpenRouter (OpenAI-compatible)
 - **Database**: Supabase (PostgreSQL)
 - **Animation**: Framer Motion
 - **Validation**: Zod
@@ -39,7 +39,7 @@ Screenshots coming soon.
 - Node.js 18+
 - npm or yarn
 - Supabase account (free tier works)
-- OpenAI API key
+- OpenRouter API key (free tier available at [openrouter.ai](https://openrouter.ai)) or OpenAI API key
 
 ## Installation
 
@@ -80,9 +80,13 @@ Open [http://localhost:3000](http://localhost:3000) to see the app.
 |----------|-------------|----------|
 | `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL (found in project settings) | Yes |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous/public API key | Yes |
-| `OPENAI_API_KEY` | OpenAI API key for GPT-4o-mini access | Yes |
+| `OPENROUTER_API_KEY` | OpenRouter API key (recommended, free models available) | Yes* |
+| `OPENAI_API_KEY` | OpenAI API key (alternative to OpenRouter) | Yes* |
+| `AI_MODEL` | AI model identifier (default: `google/gemma-3-12b-it:free`) | No |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | WhatsApp Business number with country code (e.g., +919876543210) | Yes |
 | `NEXT_PUBLIC_APP_URL` | Application base URL (http://localhost:3000 for dev) | Yes |
+
+\* Either `OPENROUTER_API_KEY` or `OPENAI_API_KEY` must be set.
 
 ## Supabase Setup
 
@@ -177,7 +181,8 @@ src/
 3. Configure environment variables in Vercel project settings:
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `OPENAI_API_KEY`
+   - `OPENROUTER_API_KEY` (or `OPENAI_API_KEY`)
+   - `AI_MODEL` (optional, defaults to `google/gemma-3-12b-it:free`)
    - `NEXT_PUBLIC_WHATSAPP_NUMBER`
    - `NEXT_PUBLIC_APP_URL` (set to your production domain)
 
