@@ -1,0 +1,33 @@
+{
+  "project_type": "Next.js 16 App Router with TypeScript - AI Customer Care Triage Chatbot for wedding planner",
+  "language": "TypeScript",
+  "build_system": "Next.js 16.2.6 with Turbopack. Must use 'unset NODE_OPTIONS' before running any npm/next commands. Dependencies must be installed first (npm install). Supabase client requires env vars to build - must create .env.local with placeholder values.",
+  "test_framework": "No test framework configured. Verification is via build and lint only.",
+  "build_command": "unset NODE_OPTIONS && npx next build",
+  "test_command": "unset NODE_OPTIONS && npx next lint",
+  "verification_instructions": "1. Ensure .env.local exists with placeholder Supabase URL/key values. 2. Run 'unset NODE_OPTIONS && npx next build' - must compile successfully. 3. Run 'unset NODE_OPTIONS && npx next lint' - must pass.",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "1. unset NODE_OPTIONS && npm install. 2. Create .env.local with NEXT_PUBLIC_SUPABASE_URL=https://placeholder.supabase.co and NEXT_PUBLIC_SUPABASE_ANON_KEY=placeholder-key and OPENAI_API_KEY=sk-placeholder",
+  "environment_constraints": "COMMON_DEPENDENCIES network mode - can install packages from npm. No Docker daemon. Must unset NODE_OPTIONS before running commands. Google Fonts loaded via CDN link tag (not next/font). Tailwind CSS v4 uses @theme inline in globals.css, not tailwind.config.ts.",
+  "contribution_requirements": "Build must pass. Lint must pass. No hardcoded secrets.",
+  "key_patterns": "- Tailwind v4 theme defined in src/app/globals.css via @theme inline directive, NOT tailwind.config.ts. - Components use 'use client' directive for client components. - framer-motion for animations. - lucide-react for icons. - cn() utility from src/lib/utils.ts for class merging. - ThemeProvider context for dark/light mode. - Custom useChat hook (not AI SDK useChat). - Chat widget is a floating button that opens a panel.",
+  "relevant_files": [
+    "src/app/globals.css",
+    "src/app/layout.tsx",
+    "src/app/page.tsx",
+    "src/components/chat/ChatWidget.tsx",
+    "src/components/chat/ChatPanel.tsx",
+    "src/components/chat/ChatMessage.tsx",
+    "src/components/chat/ChatInput.tsx",
+    "src/components/chat/TypingIndicator.tsx",
+    "src/components/chat/WhatsAppButton.tsx",
+    "src/components/chat/LeadProgress.tsx",
+    "src/components/ui/ThemeToggle.tsx",
+    "src/hooks/useChat.ts",
+    "src/lib/theme-provider.tsx",
+    "src/lib/utils.ts",
+    "src/types/index.ts",
+    "tailwind.config.ts"
+  ],
+  "directory_structure": "src/app/ - pages and API routes. src/components/chat/ - chat UI components. src/components/admin/ - admin dashboard. src/components/ui/ - shared UI. src/hooks/ - custom hooks. src/lib/ - utilities and AI logic. src/types/ - TypeScript types."
+}

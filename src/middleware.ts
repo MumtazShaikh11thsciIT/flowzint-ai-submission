@@ -24,7 +24,50 @@ function getRateLimitResult(ip: string): { allowed: boolean; remaining: number; 
   return { allowed: true, remaining: MAX_REQUESTS - entry.count, resetIn: entry.resetTime - now };
 }
 
+function isAdminRoute(pathname: string): boolean {
+  return (
+    pathname.startsWith('/admin') ||
+    pathname.startsWith('/api/leads') ||
+    pathname.startsWith('/api/conversations')
+  );
+}
+
+function checkAdminAuth(request: NextRequest): boolean {
+  const adminSecret = process.env.ADMIN_SECRET;
+
+  // If ADMIN_SECRET is not set (development), allow all requests through
+  if (!adminSecret) {
+    return true;
+  }
+
+  // Check x-admin-secret header
+  const headerSecret = request.headers.get('x-admin-secret');
+  if (headerSecret === adminSecret) {
+    return true;
+  }
+
+  // Check ?secret= query param
+  const querySecret = request.nextUrl.searchParams.get('secret');
+  if (querySecret === adminSecret) {
+    return true;
+  }
+
+  return false;
+}
+
 export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // Admin route protection
+  if (isAdminRoute(pathname)) {
+    if (!checkAdminAuth(request)) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+  }
+
   const response = NextResponse.next();
 
   // Apply security headers to all responses

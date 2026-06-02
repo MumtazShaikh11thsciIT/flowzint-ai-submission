@@ -4,6 +4,7 @@ import { Conversation, Message } from '@/types';
 export async function createConversation(leadId?: string): Promise<Conversation | null> {
   try {
     const supabase = createServerSupabaseClient();
+    if (!supabase) return null;
     const { data, error } = await supabase
       .from('conversations')
       .insert({
@@ -36,6 +37,7 @@ export async function getOrCreateConversation(conversationId?: string, leadId?: 
 export async function updateConversationLeadId(conversationId: string, leadId: string): Promise<void> {
   try {
     const supabase = createServerSupabaseClient();
+    if (!supabase) return;
     const { error } = await supabase
       .from('conversations')
       .update({ lead_id: leadId })
@@ -52,6 +54,7 @@ export async function updateConversationLeadId(conversationId: string, leadId: s
 export async function addMessage(conversationId: string, message: Message): Promise<void> {
   try {
     const supabase = createServerSupabaseClient();
+    if (!supabase) return;
 
     const { data: existing, error: fetchError } = await supabase
       .from('conversations')
@@ -89,6 +92,7 @@ export async function addMessage(conversationId: string, message: Message): Prom
 export async function getConversation(id: string): Promise<Conversation | null> {
   try {
     const supabase = createServerSupabaseClient();
+    if (!supabase) return null;
     const { data, error } = await supabase
       .from('conversations')
       .select('*')
@@ -114,6 +118,7 @@ export async function getConversations(filters?: {
 }): Promise<Conversation[]> {
   try {
     const supabase = createServerSupabaseClient();
+    if (!supabase) return [];
     let query = supabase
       .from('conversations')
       .select('*')
@@ -140,6 +145,28 @@ export async function getConversations(filters?: {
   } catch (error) {
     console.error('Error getting conversations:', error);
     return [];
+  }
+}
+
+export async function getConversationLeadId(conversationId: string): Promise<string | null> {
+  try {
+    const supabase = createServerSupabaseClient();
+    if (!supabase) return null;
+    const { data, error } = await supabase
+      .from('conversations')
+      .select('lead_id')
+      .eq('id', conversationId)
+      .single();
+
+    if (error) {
+      console.error('Error getting conversation lead_id:', error);
+      return null;
+    }
+
+    return (data?.lead_id as string) || null;
+  } catch (error) {
+    console.error('Error getting conversation lead_id:', error);
+    return null;
   }
 }
 

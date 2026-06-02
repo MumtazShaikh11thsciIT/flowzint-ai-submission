@@ -1,7 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { getLead, updateLead } from '@/lib/supabase/leads';
 import { getConversations } from '@/lib/supabase/conversations';
-import { LeadStatus } from '@/types';
+import { LeadStatus, LeadScore, EventType } from '@/types';
+
+const LeadUpdateSchema = z.object({
+  status: z.nativeEnum(LeadStatus).optional(),
+  score: z.nativeEnum(LeadScore).optional(),
+  name: z.string().min(1).max(100).optional(),
+  phone: z.string().max(20).optional(),
+  whatsapp: z.string().max(20).optional(),
+  eventType: z.nativeEnum(EventType).optional(),
+  eventDate: z.string().max(50).optional(),
+  venue: z.string().max(200).optional(),
+  guestCount: z.number().int().positive().max(100000).optional(),
+  budgetRange: z.string().max(100).optional(),
+  theme: z.string().max(100).optional(),
+  specialRequirements: z.string().max(1000).optional(),
+}).strict();
 
 export async function GET(
   _request: NextRequest,
@@ -38,6 +54,14 @@ export async function PATCH(
     const { id } = await params;
     const body = await request.json();
 
+    const parseResult = LeadUpdateSchema.safeParse(body);
+    if (!parseResult.success) {
+      return NextResponse.json(
+        { error: 'Invalid request body', details: parseResult.error.issues },
+        { status: 400 }
+      );
+    }
+
     const existing = await getLead(id);
     if (!existing) {
       return NextResponse.json(
@@ -46,7 +70,7 @@ export async function PATCH(
       );
     }
 
-    const lead = await updateLead(id, body);
+    const lead = await updateLead(id, parseResult.data);
 
     if (!lead) {
       return NextResponse.json(

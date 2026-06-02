@@ -1,0 +1,7 @@
+{
+  "task_id": "task-luxury-ui-revamp",
+  "task_description": "Revamp the existing Shan Wedding Planner chatbot UI to a premium luxury dark marble aesthetic (dark marble/charcoal backgrounds, soft pink accents, antique gold text). Create Requirements, Design, and Tasks documentation. Implement mobile-first responsive design with smooth animations, floating chatbot widget, typing indicators, and clean chat history view.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}

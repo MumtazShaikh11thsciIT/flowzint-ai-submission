@@ -39,9 +39,7 @@ export function ChatPanel({ onClose }: ChatPanelProps) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 20, scale: 0.95 }}
       transition={{ duration: 0.3, ease: 'easeOut' }}
-      className="fixed bottom-20 right-4 z-50 flex flex-col
-        w-[calc(100vw-2rem)] h-[calc(100vh-6rem)]
-        md:w-96 md:h-[600px] md:right-6 md:bottom-24
+      className="chat-panel-fix flex flex-col
         rounded-2xl shadow-2xl border border-gold/30
         bg-white/90 dark:bg-charcoal/90 backdrop-blur-lg
         overflow-hidden"
@@ -73,10 +71,10 @@ export function ChatPanel({ onClose }: ChatPanelProps) {
           <div className="flex flex-col items-center justify-center h-full text-center px-4">
             <Sparkles className="w-8 h-8 text-gold mb-3" />
             <p className="text-sm text-charcoal/70 dark:text-ivory/70 font-medium">
-              Welcome! I&apos;m here to help plan your dream event.
+              Welcome! I'm here to help plan your dream event.
             </p>
             <p className="text-xs text-charcoal/50 dark:text-ivory/50 mt-1">
-              Tell me about your celebration and I&apos;ll guide you through everything.
+              Tell me about your celebration and I'll guide you through everything.
             </p>
           </div>
         )}

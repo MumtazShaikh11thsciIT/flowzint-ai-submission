@@ -3,7 +3,6 @@
 import { useState, useCallback, useRef } from 'react';
 import { Lead, LeadScore, ChatIntent } from '@/types';
 import { extractLeadInfo, detectIntent } from '@/lib/ai/intent-detection';
-import { qualifyLead } from '@/lib/ai/lead-scoring';
 
 interface ChatMessage {
   id: string;
@@ -45,25 +44,6 @@ export function useChat() {
       const intent = detectIntent(lastUserMessage.content);
       setDetectedIntent(intent);
     }
-
-    const conversationText = msgs
-      .filter((m) => m.role === 'user')
-      .map((m) => m.content)
-      .join(' ');
-
-    const scoring = qualifyLead(lead, conversationText);
-    setLeadScore(scoring.score);
-
-    const fieldsProvided = [
-      lead.name,
-      lead.phone,
-      lead.eventType,
-      lead.eventDate,
-      lead.guestCount,
-      lead.budgetRange,
-    ].filter(Boolean).length;
-
-    setIsQualified(fieldsProvided >= 3 || scoring.score === LeadScore.Hot);
   }, []);
 
   const handleInputChange = useCallback(
@@ -129,6 +109,14 @@ export function useChat() {
         const responseConversationId = response.headers.get('X-Conversation-Id');
         if (responseConversationId && !conversationId) {
           setConversationId(responseConversationId);
+        }
+
+        // Read server-computed lead score from response header
+        const serverLeadScore = response.headers.get('X-Lead-Score');
+        if (serverLeadScore) {
+          const score = serverLeadScore as LeadScore;
+          setLeadScore(score);
+          setIsQualified(score === LeadScore.Hot);
         }
 
         const reader = response.body?.getReader();

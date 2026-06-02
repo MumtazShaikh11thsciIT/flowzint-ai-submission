@@ -1,42 +1,39 @@
 import { streamText } from 'ai';
-import { openai } from '@ai-sdk/openai';
+import { google } from '@ai-sdk/google';
 import { NextRequest } from 'next/server';
 import { SYSTEM_PROMPT } from '@/lib/ai/system-prompt';
 import { sanitizeInput } from '@/lib/ai/input-sanitizer';
 import { detectIntent, extractLeadInfo, identifyMissingFields } from '@/lib/ai/intent-detection';
 import { qualifyLead } from '@/lib/ai/lead-scoring';
 import { ChatRequestSchema } from '@/lib/validators';
-import { getOrCreateConversation, addMessage, updateConversationLeadId } from '@/lib/supabase/conversations';
+import { getOrCreateConversation, addMessage, updateConversationLeadId, getConversationLeadId } from '@/lib/supabase/conversations';
 import { createLead, updateLead } from '@/lib/supabase/leads';
 import { Message, LeadScore } from '@/types';
 
+export const maxDuration = 30;
+
 export async function POST(request: NextRequest) {
   try {
-    // Check for API key
-    if (!process.env.OPENAI_API_KEY) {
+    if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY) {
       return new Response(
-        JSON.stringify({ error: 'AI service is not configured' }),
+        JSON.stringify({ error: 'AI service not configured' }),
         { status: 503, headers: { 'Content-Type': 'application/json' } }
       );
     }
 
-    // Parse and validate request body
     const body = await request.json();
     const parseResult = ChatRequestSchema.safeParse(body);
 
     if (!parseResult.success) {
       return new Response(
-        JSON.stringify({
-          error: 'Invalid request format',
-          details: parseResult.error.issues,
-        }),
+        JSON.stringify({ error: 'Invalid request format', details: parseResult.error.issues }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
 
     const { messages, conversationId } = parseResult.data;
 
-    // Sanitize the latest user message
+    // Sanitize last user message
     const lastMessage = messages[messages.length - 1];
     if (lastMessage?.role === 'user') {
       const sanitizeResult = sanitizeInput(lastMessage.content);
@@ -49,59 +46,81 @@ export async function POST(request: NextRequest) {
       lastMessage.content = sanitizeResult.sanitized;
     }
 
-    // Detect intent and extract lead info from conversation
-    const lastUserMessage = [...messages]
-      .reverse()
-      .find((m) => m.role === 'user');
-    const detectedIntent = lastUserMessage
-      ? detectIntent(lastUserMessage.content)
-      : null;
+    // Extract lead info from conversation
+    const lastUserMessage = [...messages].reverse().find((m) => m.role === 'user');
+    const detectedIntent = lastUserMessage ? detectIntent(lastUserMessage.content) : null;
     const leadInfo = extractLeadInfo(messages);
     const missingFields = identifyMissingFields(leadInfo);
-    const conversationText = messages
-      .filter((m) => m.role === 'user')
-      .map((m) => m.content)
-      .join(' ');
+    const conversationText = messages.filter((m) => m.role === 'user').map((m) => m.content).join(' ');
     const leadScore = qualifyLead(leadInfo, conversationText);
 
-    // Get or create conversation upfront so onFinish can reuse it
-    const conversation = await getOrCreateConversation(conversationId);
-    const activeConversationId = conversation?.id;
+    // Get or create conversation in Supabase
+    let activeConversationId: string | undefined;
+    try {
+      const conversation = await getOrCreateConversation(conversationId);
+      activeConversationId = conversation?.id;
+      console.log('[chat] Conversation ID:', activeConversationId);
+    } catch (err) {
+      console.error('[chat] Supabase conversation error (continuing):', err);
+    }
 
-    // Stream response using Vercel AI SDK
+    // Stream from Gemini
     const result = streamText({
-      model: openai('gpt-4o-mini'),
+     model: google('gemini-2.5-flash'),
+
       system: SYSTEM_PROMPT,
+      temperature: 0.7,
+      maxRetries: 2,
       messages: messages.map((m) => ({
         role: m.role as 'user' | 'assistant' | 'system',
         content: m.content,
       })),
       async onFinish({ text }) {
-        // Persist to Supabase (non-blocking, don't fail the chat)
+        if (!activeConversationId) {
+          console.log('[chat] No conversation ID, skipping persistence');
+          return;
+        }
         try {
-          if (activeConversationId) {
-            // Save user message
-            if (lastUserMessage) {
-              const userMsg: Message = {
-                id: `msg_${Date.now()}_user`,
-                role: 'user',
-                content: lastUserMessage.content,
-                timestamp: new Date(),
-              };
-              await addMessage(activeConversationId, userMsg);
-            }
-
-            // Save assistant response
-            const assistantMsg: Message = {
-              id: `msg_${Date.now()}_assistant`,
-              role: 'assistant',
-              content: text,
+          // Save user message
+          if (lastUserMessage) {
+            const userMsg: Message = {
+              id: `msg_${Date.now()}_user`,
+              role: 'user',
+              content: lastUserMessage.content,
               timestamp: new Date(),
             };
-            await addMessage(activeConversationId, assistantMsg);
+            await addMessage(activeConversationId, userMsg);
+            console.log('[chat] Saved user message');
+          }
 
-            // Create/update lead if info extracted
-            if (leadInfo && Object.keys(leadInfo).length > 0) {
+          // Save assistant message
+          const assistantMsg: Message = {
+            id: `msg_${Date.now()}_assistant`,
+            role: 'assistant',
+            content: text,
+            timestamp: new Date(),
+          };
+          await addMessage(activeConversationId, assistantMsg);
+          console.log('[chat] Saved assistant message');
+
+          // Create or update lead
+          if (leadInfo && Object.keys(leadInfo).length > 0) {
+            console.log('[chat] Lead info extracted:', JSON.stringify(leadInfo));
+            const existingLeadId = await getConversationLeadId(activeConversationId);
+
+            if (existingLeadId) {
+              await updateLead(existingLeadId, {
+                name: leadInfo.name || undefined,
+                phone: leadInfo.phone,
+                eventType: leadInfo.eventType,
+                eventDate: leadInfo.eventDate,
+                venue: leadInfo.venue,
+                guestCount: leadInfo.guestCount,
+                budgetRange: leadInfo.budgetRange,
+                score: leadScore.score as LeadScore,
+              });
+              console.log('[chat] Updated lead:', existingLeadId);
+            } else {
               const lead = await createLead({
                 name: leadInfo.name || 'Unknown',
                 phone: leadInfo.phone,
@@ -114,36 +133,34 @@ export async function POST(request: NextRequest) {
               });
 
               if (lead) {
-                await updateLead(lead.id, { score: leadScore.score as LeadScore });
                 await updateConversationLeadId(activeConversationId, lead.id);
+                console.log('[chat] Created new lead:', lead.id);
               }
             }
           }
         } catch (persistError) {
-          console.error('Non-blocking Supabase error:', persistError);
+          console.error('[chat] Supabase save error (non-blocking):', persistError);
         }
       },
     });
 
-    // Return the streamed response with metadata headers
+    // Response headers with metadata
     const customHeaders: Record<string, string> = {
       'X-Detected-Intent': detectedIntent || '',
       'X-Lead-Score': leadScore.score,
       'X-Missing-Fields': missingFields.join(','),
     };
-
-    // Return the conversation ID so the client can track it
     if (activeConversationId) {
       customHeaders['X-Conversation-Id'] = activeConversationId;
     }
 
-    return result.toTextStreamResponse({
-      headers: customHeaders,
-    });
+    return result.toTextStreamResponse({ headers: customHeaders });
+
   } catch (error) {
-    console.error('Chat API error:', error);
+    console.error('🔥 AI SERVER ERROR:', error);
+    const message = error instanceof Error ? error.message : 'Unexpected error';
     return new Response(
-      JSON.stringify({ error: 'An unexpected error occurred' }),
+      JSON.stringify({ error: 'Chat failed', detail: message }),
       { status: 500, headers: { 'Content-Type': 'application/json' } }
     );
   }
